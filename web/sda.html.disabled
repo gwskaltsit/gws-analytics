@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GWS Hub — SDA</title>
+
+  <!-- DNS prefetch + preconnect -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Critical CSS inlined for instant first paint -->
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:16px}
+    body{font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:#080d0a;color:#dce8e1;min-height:100vh}
+    .app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+  </style>
+
+  <!-- Shared + SDA CSS -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="sda.css">
+
+  <!-- Fonts: async load, non-blocking -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>G</text></svg>">
+</head>
+<body>
+  <!-- Ambient background orbs -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__orb ambient__orb--1"></div>
+    <div class="ambient__orb ambient__orb--2"></div>
+    <div class="ambient__orb ambient__orb--3"></div>
+  </div>
+
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header__brand">
+        <span class="header__logo">GWS</span>
+        <span class="header__separator" aria-hidden="true"></span>
+        <nav class="header__nav" aria-label="Main navigation">
+          <a href="/" class="header__nav-pill">Home</a>
+          <a href="/accounts.html" class="header__nav-pill">Accounts</a>
+          <a href="/analytics.html" class="header__nav-pill">Analytics</a>
+          <a href="/sda.html" class="header__nav-pill header__nav-pill--active">SDA</a>
+          <a href="/settings.html" class="header__nav-pill">Settings</a>
+        </nav>
+      </div>
+
+      <div class="header__meta">
+        <span class="header__user" id="header-user"></span>
+        <button class="sda-add-btn" id="sda-add-btn" aria-label="Add account">+ Add Account</button>
+        <span class="sda-status" id="sda-status">-- accounts</span>
+        <button class="sda-logout-btn" id="sda-logout-btn" aria-label="Logout">Logout</button>
+      </div>
+    </header>
+
+    <!-- SDA Content -->
+    <main class="sda">
+      <div class="sda__list" id="sda-list" role="list" aria-label="Steam authenticator accounts">
+        <!-- Account rows rendered by JS -->
+      </div>
+
+      <!-- Empty state -->
+      <div class="sda__empty" id="sda-empty">
+        <div class="sda__empty-icon" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <rect x="8" y="12" width="32" height="24" rx="3" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            <path d="M20 24h8M24 20v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="sda__empty-title">No accounts</span>
+        <span class="sda__empty-hint">Upload a .maFile to get started</span>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Add Account Modal -->
+  <div class="sda-modal" id="sda-modal" role="dialog" aria-modal="true" aria-labelledby="sda-modal-title">
+    <div class="sda-modal__backdrop" id="sda-modal-backdrop"></div>
+    <div class="sda-modal__card">
+      <div class="sda-modal__header">
+        <h2 class="sda-modal__title" id="sda-modal-title">Add Account</h2>
+        <button class="sda-modal__close" id="sda-modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <form class="sda-modal__form" id="sda-modal-form">
+        <label class="sda-modal__label">
+          <span class="sda-modal__label-text">.maFile</span>
+          <input type="file" class="sda-modal__file" id="sda-file-input" accept=".maFile,.mafile" required>
+          <div class="sda-modal__file-zone" id="sda-file-zone">
+            <span class="sda-modal__file-zone-text">Choose file or drag here</span>
+          </div>
+        </label>
+        <label class="sda-modal__label">
+          <span class="sda-modal__label-text">Password <span class="sda-modal__optional">(optional)</span></span>
+          <input type="password" class="sda-modal__input" id="sda-password-input" placeholder="Steam account password" autocomplete="off">
+        </label>
+        <div class="sda-modal__error" id="sda-modal-error" role="alert"></div>
+        <button type="submit" class="sda-modal__submit" id="sda-modal-submit">Upload</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Password Modal -->
+  <div class="sda-modal" id="pwd-modal" role="dialog" aria-modal="true" aria-labelledby="pwd-modal-title">
+    <div class="sda-modal__backdrop" id="pwd-modal-backdrop"></div>
+    <div class="sda-modal__card">
+      <div class="sda-modal__header">
+        <h2 class="sda-modal__title" id="pwd-modal-title">Set Password</h2>
+        <button class="sda-modal__close" id="pwd-modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <form class="sda-modal__form" id="pwd-modal-form">
+        <label class="sda-modal__label">
+          <span class="sda-modal__label-text">Steam Password</span>
+          <input type="password" class="sda-modal__input" id="pwd-modal-input" placeholder="Enter Steam password" autocomplete="off" required>
+        </label>
+        <div class="sda-modal__error" id="pwd-modal-error" role="alert"></div>
+        <button type="submit" class="sda-modal__submit" id="pwd-modal-submit">Save & Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmations Modal -->
+  <div class="sda-modal" id="confs-modal" role="dialog" aria-modal="true" aria-labelledby="confs-modal-title">
+    <div class="sda-modal__backdrop" id="confs-modal-backdrop"></div>
+    <div class="sda-modal__card sda-modal__card--wide">
+      <div class="sda-modal__header">
+        <h2 class="sda-modal__title" id="confs-modal-title">Confirmations</h2>
+        <div class="sda-modal__header-actions">
+          <button class="conf-accept-all-btn" id="confs-accept-all" style="display:none">Accept All</button>
+          <button class="sda-modal__close" id="confs-modal-close" aria-label="Close modal">&times;</button>
+        </div>
+      </div>
+      <div class="confs-content">
+        <div class="confs-loading" id="confs-loading">Loading confirmations...</div>
+        <div class="confs-empty" id="confs-empty" style="display:none">No pending confirmations</div>
+        <div class="confs-list" id="confs-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trades Modal -->
+  <div class="sda-modal" id="trades-modal" role="dialog" aria-modal="true" aria-labelledby="trades-modal-title">
+    <div class="sda-modal__backdrop" id="trades-modal-backdrop"></div>
+    <div class="sda-modal__card sda-modal__card--wide">
+      <div class="sda-modal__header">
+        <h2 class="sda-modal__title" id="trades-modal-title">Trade Offers</h2>
+        <button class="sda-modal__close" id="trades-modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="trades-content">
+        <div class="trades-loading" id="trades-loading">Loading trades...</div>
+        <div class="trades-empty" id="trades-empty" style="display:none">No pending trade offers</div>
+        <div class="trades-list" id="trades-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error banner -->
+  <div class="error-banner" id="error-banner" role="alert" aria-live="polite">
+    <span id="error-message"></span>
+  </div>
+
+  <!-- SDA logic -->
+  <script src="sda.js" defer></script>
+</body>
+</html>

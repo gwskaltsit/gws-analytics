@@ -1,0 +1,53 @@
+# ── Secrets — NEVER commit ───────────────────────────────────────
+# Master encryption secret — the only copy; losing it means data loss
+master.secrets
+master.secrets.*
+# User data (encrypted) + first-run admin key
+data/
+**/INITIAL_ADMIN_KEY.txt
+# env / extension signing credentials
+.env
+*.env
+amo.env
+.amo-credentials
+
+# ── Runtime / build artifacts ────────────────────────────────────
+*.exe
+*.exe~
+/bot
+/gws-prod
+extension/web-ext-artifacts/
+extension/.amo-upload-uuid
+*.vpnip-bak
+**/node_modules/
+
+# ── OS / editor ──────────────────────────────────────────────────
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Syncthing conflict copies
+*.sync-conflict-*
+
+# Local security-audit reports + ops checklist (not in repo)
+/docs/
+
+# Chrome dev build of the extension (load unpacked)
+extension/chrome-build/
+
+# ── Local tooling / editor config ────────────────────────────────
+CLAUDE.md
+**/CLAUDE.md
+.claude/
+.clauderc
+.serena/
+.cursor/
+.cursorrules
+.aider*
+.windsurfrules
+.github/copilot-instructions.md
+AGENTS.md
+GEMINI.md

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GWS Analytics</title>
+
+  <!-- DNS prefetch + preconnect -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Critical CSS inlined for instant first paint -->
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:16px}
+    body{font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:#080d0a;color:#dce8e1;min-height:100vh}
+    .app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+  </style>
+
+  <!-- Shared + Analytics CSS -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="analytics.css">
+
+  <!-- Fonts: async load, non-blocking -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>G</text></svg>">
+</head>
+<body>
+  <!-- Ambient background orbs -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__orb ambient__orb--1"></div>
+    <div class="ambient__orb ambient__orb--2"></div>
+    <div class="ambient__orb ambient__orb--3"></div>
+  </div>
+
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header__brand">
+        <span class="header__logo">GWS</span>
+        <span class="header__separator" aria-hidden="true"></span>
+        <nav class="header__nav" aria-label="Main navigation">
+          <a href="/" class="header__nav-pill">Home</a>
+          <a href="/accounts.html" class="header__nav-pill">Accounts</a>
+          <a href="/analytics.html" class="header__nav-pill header__nav-pill--active">Analytics</a>
+          <a href="/settings.html" class="header__nav-pill">Settings</a>
+        </nav>
+      </div>
+
+      <div class="header__meta">
+        <span class="header__user" id="header-user"></span>
+        <button type="button" class="acc-btn acc-btn--ghost" id="logout-btn">Logout</button>
+      </div>
+    </header>
+
+    <!-- Analytics Content -->
+    <main class="analytics">
+
+      <!-- Period Selector -->
+      <div class="period-selector" id="section-overview">
+        <span class="period-selector__label">Period:</span>
+        <button class="period-selector__btn" data-period="1d">1D</button>
+        <button class="period-selector__btn" data-period="7d">7D</button>
+        <button class="period-selector__btn period-selector__btn--active" data-period="30d">30D</button>
+        <button class="period-selector__btn" data-period="90d">90D</button>
+        <button class="period-selector__btn" data-period="all">ALL</button>
+        <span class="period-selector__divider" aria-hidden="true"></span>
+        <input type="datetime-local" class="period-selector__date" id="date-from" aria-label="From date" step="3600">
+        <span class="period-selector__dash" aria-hidden="true">—</span>
+        <input type="datetime-local" class="period-selector__date" id="date-to" aria-label="To date" step="3600">
+        <button class="period-selector__btn period-selector__apply" id="date-apply">Apply</button>
+      </div>
+
+      <!-- Source Filter -->
+      <div class="source-filter" id="source-filter">
+        <span class="source-filter__label">Sources:</span>
+        <button class="source-chip source-chip--active" data-source="csfloat" style="--chip-color: #42a5f5" aria-pressed="true">CSFloat</button>
+        <button class="source-chip source-chip--active" data-source="dmarket" style="--chip-color: #00e676" aria-pressed="true">DMarket</button>
+        <button class="source-chip source-chip--active" data-source="csmoney" style="--chip-color: #f06292" aria-pressed="true">CS.Money</button>
+        <button class="source-chip source-chip--active" data-source="buff163" style="--chip-color: #f4a460" aria-pressed="true">Buff163</button>
+        <button class="source-chip source-chip--active" data-source="youpin" style="--chip-color: #ffd54f" aria-pressed="true">YouPin898</button>
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="tab-bar" role="tablist" aria-label="Analytics views">
+        <button class="tab-bar__btn tab-bar__btn--active" data-tab="dashboard" role="tab" aria-selected="true" aria-controls="tab-dashboard">Dashboard</button>
+        <button class="tab-bar__btn" data-tab="purchases" role="tab" aria-selected="false" aria-controls="tab-purchases">Purchases</button>
+        <button class="tab-bar__btn" data-tab="sales" role="tab" aria-selected="false" aria-controls="tab-sales">Sales</button>
+        <button class="tab-bar__btn" data-tab="aging" role="tab" aria-selected="false" aria-controls="tab-aging">Holding Skins</button>
+      </div>
+
+      <!-- Tab: Dashboard -->
+      <div class="tab-content tab-content--active" id="tab-dashboard" role="tabpanel">
+
+      <!-- Global KPI Cards -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <span class="kpi-card__label">Total Profit</span>
+          <span class="kpi-card__value" id="kpi-profit">--</span>
+          <div class="kpi-card__footer">
+            <span class="kpi-card__change" id="kpi-profit-change">--</span>
+            <div class="kpi-card__sparkline" id="kpi-profit-spark"></div>
+          </div>
+          <div class="kpi-card__details" id="kpi-profit-details"></div>
+        </div>
+        <div class="kpi-card kpi-card--expected">
+          <span class="kpi-card__label">Unrealized Profit</span>
+          <span class="kpi-card__value" id="kpi-unrealized-profit">--</span>
+          <div class="kpi-card__footer">
+            <span class="kpi-card__sub" id="kpi-unrealized-roi">ROI --</span>
+          </div>
+          <div class="kpi-card__details" id="kpi-unrealized-details"></div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-card__label">Purchases</span>
+          <span class="kpi-card__value" id="kpi-purchases-count">--</span>
+          <div class="kpi-card__footer">
+            <span class="kpi-card__sub" id="kpi-purchases-sum">$0.00</span>
+            <div class="kpi-card__sparkline" id="kpi-purchases-spark"></div>
+          </div>
+          <div class="kpi-card__details" id="kpi-purchases-details"></div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-card__label">ROI</span>
+          <span class="kpi-card__value" id="kpi-roi">--</span>
+          <div class="kpi-card__footer">
+            <span class="kpi-card__change" id="kpi-roi-change">--</span>
+            <div class="kpi-card__sparkline" id="kpi-roi-spark"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profit Trend Chart -->
+      <div class="chart-section">
+        <div class="chart-section__header">
+          <div class="chart-section__title">Profit Trend</div>
+        </div>
+        <div class="chart-section__summary" id="profit-trend-summary"></div>
+        <div class="chart-section__chart" id="chart-profit-trend"></div>
+      </div>
+
+      <!-- Purchase Trend Chart -->
+      <div class="chart-section">
+        <div class="chart-section__header">
+          <div class="chart-section__title">Purchase Trend</div>
+        </div>
+        <div class="chart-section__summary" id="purchase-trend-summary"></div>
+        <div class="chart-section__chart" id="chart-purchase-trend"></div>
+      </div>
+
+      <!-- CSFloat Section -->
+      <div class="bot-section" data-theme="csfloat" id="section-csfloat">
+        <div class="bot-section__header">
+          <div class="bot-section__line"></div>
+          <span class="bot-section__name">CSFloat</span>
+          <div class="bot-section__line bot-section__line--right"></div>
+        </div>
+        <div class="bot-section__content">
+          <div class="bot-section__metrics">
+            <div class="metric-card">
+              <span class="metric-card__label">Profit</span>
+              <span class="metric-card__value" id="csfloat-profit">--</span>
+              <span class="metric-card__sub" id="csfloat-roi">ROI --</span>
+              <span class="metric-card__details" id="csfloat-profit-details"></span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Trades</span>
+              <span class="metric-card__value" id="csfloat-trades">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Avg Hold</span>
+              <span class="metric-card__value" id="csfloat-hold">--</span>
+            </div>
+            <div class="metric-card metric-card--wide">
+              <span class="metric-card__label">Unrealized Profit</span>
+              <span class="metric-card__value" id="csfloat-unrealized-profit">--</span>
+              <span class="metric-card__sub" id="csfloat-unrealized-roi">ROI --</span>
+              <span class="metric-card__details" id="csfloat-unrealized-details"></span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Purchases</span>
+              <span class="metric-card__value" id="csfloat-purchases-count">--</span>
+              <span class="metric-card__sub" id="csfloat-purchases-sum">$0.00</span>
+              <span class="metric-card__details" id="csfloat-purchases-details"></span>
+            </div>
+          </div>
+          <div class="bot-section__charts">
+            <div class="bot-chart-card">
+              <div class="bot-chart-card__title">Top Items</div>
+              <div class="bot-chart-card__chart" id="chart-csfloat-top"></div>
+            </div>
+            <div class="bot-chart-card">
+              <div class="bot-chart-card__title">Profit by Day</div>
+              <div class="bot-chart-card__chart" id="chart-csfloat-daily"></div>
+            </div>
+          </div>
+          <div class="data-table-wrap">
+            <div class="data-table-wrap__title">Recent Trades</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Buy</th>
+                  <th>Sell</th>
+                  <th>Profit</th>
+                  <th>Days</th>
+                </tr>
+              </thead>
+              <tbody id="table-csfloat-trades"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DMarket Section -->
+      <div class="bot-section" data-theme="dmarket" id="section-dmarket">
+        <div class="bot-section__header">
+          <div class="bot-section__line"></div>
+          <span class="bot-section__name">DMarket</span>
+          <div class="bot-section__line bot-section__line--right"></div>
+        </div>
+        <div class="bot-section__content">
+          <div class="bot-section__metrics">
+            <div class="metric-card">
+              <span class="metric-card__label">Profit</span>
+              <span class="metric-card__value" id="dmarket-profit">--</span>
+              <span class="metric-card__sub" id="dmarket-roi">ROI --</span>
+              <span class="metric-card__details" id="dmarket-profit-details"></span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Trades</span>
+              <span class="metric-card__value" id="dmarket-trades">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Avg Hold</span>
+              <span class="metric-card__value" id="dmarket-hold">--</span>
+            </div>
+            <div class="metric-card metric-card--wide">
+              <span class="metric-card__label">Unrealized Profit</span>
+              <span class="metric-card__value" id="dmarket-unrealized-profit">--</span>
+              <span class="metric-card__sub" id="dmarket-unrealized-roi">ROI --</span>
+              <span class="metric-card__details" id="dmarket-unrealized-details"></span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Purchases</span>
+              <span class="metric-card__value" id="dmarket-purchases-count">--</span>
+              <span class="metric-card__sub" id="dmarket-purchases-sum">$0.00</span>
+              <span class="metric-card__details" id="dmarket-purchases-details"></span>
+            </div>
+          </div>
+          <div class="bot-section__charts">
+            <div class="bot-chart-card">
+              <div class="bot-chart-card__title">Top Items</div>
+              <div class="bot-chart-card__chart" id="chart-dmarket-top"></div>
+            </div>
+            <div class="bot-chart-card">
+              <div class="bot-chart-card__title">Profit by Day</div>
+              <div class="bot-chart-card__chart" id="chart-dmarket-daily"></div>
+            </div>
+          </div>
+          <div class="data-table-wrap">
+            <div class="data-table-wrap__title">Recent Trades</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Buy</th>
+                  <th>Sell</th>
+                  <th>Profit</th>
+                  <th>Days</th>
+                </tr>
+              </thead>
+              <tbody id="table-dmarket-trades"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CS.Money Section (sales-only) -->
+      <div class="bot-section" data-theme="csmoney" id="section-csmoney">
+        <div class="bot-section__header">
+          <div class="bot-section__line"></div>
+          <span class="bot-section__name">CS.Money</span>
+          <div class="bot-section__line bot-section__line--right"></div>
+        </div>
+        <div class="bot-section__content">
+          <div class="bot-section__metrics">
+            <div class="metric-card">
+              <span class="metric-card__label">Profit</span>
+              <span class="metric-card__value" id="csmoney-profit">--</span>
+              <span class="metric-card__sub" id="csmoney-roi">ROI --</span>
+              <span class="metric-card__details" id="csmoney-profit-details"></span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Trades</span>
+              <span class="metric-card__value" id="csmoney-trades">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Avg Hold</span>
+              <span class="metric-card__value" id="csmoney-hold">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Sales</span>
+              <span class="metric-card__value" id="csmoney-purchases-count">--</span>
+              <span class="metric-card__sub" id="csmoney-purchases-sum">$0.00</span>
+              <span class="metric-card__details" id="csmoney-purchases-details"></span>
+            </div>
+          </div>
+          <div class="bot-section__charts">
+            <div class="bot-chart-card">
+              <div class="bot-chart-card__title">Top Items</div>
+              <div class="bot-chart-card__chart" id="chart-csmoney-top"></div>
+            </div>
+            <div class="bot-chart-card">
+              <div class="bot-chart-card__title">Profit by Day</div>
+              <div class="bot-chart-card__chart" id="chart-csmoney-daily"></div>
+            </div>
+          </div>
+          <div class="data-table-wrap">
+            <div class="data-table-wrap__title">Recent Trades</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Buy</th>
+                  <th>Sell</th>
+                  <th>Profit</th>
+                  <th>Days</th>
+                </tr>
+              </thead>
+              <tbody id="table-csmoney-trades"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buff163 Section -->
+      <div class="bot-section" data-theme="buff163" id="section-buff163">
+        <div class="bot-section__header">
+          <div class="bot-section__line"></div>
+          <span class="bot-section__name">Buff163</span>
+          <div class="bot-section__line bot-section__line--right"></div>
+        </div>
+        <div class="bot-section__content">
+          <div class="bot-section__metrics">
+            <div class="metric-card">
+              <span class="metric-card__label">Profit</span>
+              <span class="metric-card__value" id="buff163-profit">--</span>
+              <span class="metric-card__sub" id="buff163-roi">ROI --</span>
+              <span class="metric-card__details" id="buff163-profit-details"></span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Trades</span>
+              <span class="metric-card__value" id="buff163-trades">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Avg Hold</span>
+              <span class="metric-card__value" id="buff163-hold">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Purchases</span>
+              <span class="metric-card__value" id="buff163-purchases-count">--</span>
+              <span class="metric-card__sub" id="buff163-purchases-sum">$0.00</span>
+              <span class="metric-card__details" id="buff163-purchases-details"></span>
+            </div>
+          </div>
+          <div class="bot-section__charts">
+            <div class="bot-chart-card">
+              <div class="bot-chart-card__title">Top Items</div>
+              <div class="bot-chart-card__chart" id="chart-buff163-top"></div>
+            </div>
+            <div class="bot-chart-card">
+              <div class="bot-chart-card__title">Profit by Day</div>
+              <div class="bot-chart-card__chart" id="chart-buff163-daily"></div>
+            </div>
+          </div>
+          <div class="data-table-wrap">
+            <div class="data-table-wrap__title">Recent Trades</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Buy</th>
+                  <th>Sell</th>
+                  <th>Profit</th>
+                  <th>Days</th>
+                </tr>
+              </thead>
+              <tbody id="table-buff163-trades"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- YouPin Section -->
+      <div class="bot-section" data-theme="youpin" id="section-youpin">
+        <div class="bot-section__header">
+          <div class="bot-section__line"></div>
+          <span class="bot-section__name">YouPin898</span>
+          <div class="bot-section__line bot-section__line--right"></div>
+        </div>
+        <div class="bot-section__content">
+          <div class="bot-section__metrics">
+            <div class="metric-card">
+              <span class="metric-card__label">Profit</span>
+              <span class="metric-card__value" id="youpin-profit">--</span>
+              <span class="metric-card__sub" id="youpin-roi">ROI --</span>
+              <span class="metric-card__details" id="youpin-profit-details"></span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Trades</span>
+              <span class="metric-card__value" id="youpin-trades">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Avg Hold</span>
+              <span class="metric-card__value" id="youpin-hold">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-card__label">Purchases</span>
+              <span class="metric-card__value" id="youpin-purchases-count">--</span>
+              <span class="metric-card__sub" id="youpin-purchases-sum">$0.00</span>
+              <span class="metric-card__details" id="youpin-purchases-details"></span>
+            </div>
+          </div>
+          <div class="bot-section__charts">
+            <div class="bot-chart-card">
+              <div class="bot-chart-card__title">Top Items</div>
+              <div class="bot-chart-card__chart" id="chart-youpin-top"></div>
+            </div>
+            <div class="bot-chart-card">
+              <div class="bot-chart-card__title">Profit by Day</div>
+              <div class="bot-chart-card__chart" id="chart-youpin-daily"></div>
+            </div>
+          </div>
+          <div class="data-table-wrap">
+            <div class="data-table-wrap__title">Recent Trades</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Buy</th>
+                  <th>Sell</th>
+                  <th>Profit</th>
+                  <th>Days</th>
+                </tr>
+              </thead>
+              <tbody id="table-youpin-trades"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Revenue Split -->
+      <div class="bot-section" id="section-revenue">
+        <div class="bot-section__header">
+          <div class="bot-section__line"></div>
+          <span class="bot-section__name">Marketplace Comparison</span>
+          <div class="bot-section__line bot-section__line--right"></div>
+        </div>
+        <div class="revenue-split">
+          <div class="revenue-split__donut">
+            <div class="revenue-split__donut-toggle" id="donut-toggle">
+              <button class="kpi-mode-btn kpi-mode-btn--active" data-mode="sold">Sold</button>
+              <button class="kpi-mode-btn" data-mode="profit">Profit</button>
+            </div>
+            <div id="chart-revenue-donut" style="width:100%;min-height:260px;"></div>
+          </div>
+          <div class="revenue-split__table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Marketplace</th>
+                  <th>Sold</th>
+                  <th>Invested</th>
+                  <th>Profit</th>
+                  <th>ROI</th>
+                  <th>Trades</th>
+                  <th>Avg Profit</th>
+                  <th>Avg Hold</th>
+                  <th>Share</th>
+                </tr>
+              </thead>
+              <tbody id="table-revenue-split"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      </div><!-- /tab-dashboard -->
+
+      <!-- Tab: Purchases -->
+      <div class="tab-content" id="tab-purchases" role="tabpanel">
+        <div class="purchases-tab">
+          <div class="purchases-tab__toolbar">
+            <div class="purchases-tab__filters">
+              <button class="tab-filter__btn tab-filter__btn--active" data-source="all">All</button>
+              <button class="tab-filter__btn" data-source="csfloat">CSFloat</button>
+              <button class="tab-filter__btn" data-source="dmarket">DMarket</button>
+              <button class="tab-filter__btn" data-source="csmoney">CS.Money</button>
+              <button class="tab-filter__btn" data-source="buff163">Buff163</button>
+              <button class="tab-filter__btn" data-source="youpin">YouPin898</button>
+            </div>
+            <div class="purchases-tab__filters">
+              <button class="tab-filter__btn tab-filter__btn--active" data-status="">All</button>
+              <button class="tab-filter__btn" data-status="sold">Sold</button>
+              <button class="tab-filter__btn" data-status="unsold">Unsold</button>
+              <button class="tab-filter__btn" data-status="no_history">No data</button>
+            </div>
+            <input type="text" class="purchases-tab__search" id="purchases-search" placeholder="Search item name..." autocomplete="off">
+            <button class="tab-filter__btn" id="purchases-export" title="Export current selection to CSV">Export CSV</button>
+            <span class="purchases-tab__total" id="purchases-tab-total"></span>
+          </div>
+          <div class="data-table-wrap" id="purchases-table-wrap">
+            <table class="data-table data-table--purchases">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="name">Item <span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="price">Price <span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="float">Float <span class="sort-icon"></span></th>
+                  <th class="sortable sortable--active sortable--desc" data-sort="date">Date <span class="sort-icon"></span></th>
+                  <th>Account</th>
+                  <th>Status</th>
+                  <th class="sortable" data-sort="profit">Profit <span class="sort-icon"></span></th>
+                </tr>
+              </thead>
+              <tbody id="purchases-tab-body"></tbody>
+            </table>
+            <div class="purchases-tab__loader" id="purchases-loader" style="display:none">Loading...</div>
+          </div>
+        </div>
+      </div><!-- /tab-purchases -->
+
+      <!-- Tab: Sales -->
+      <div class="tab-content" id="tab-sales" role="tabpanel">
+        <div class="sales-tab">
+          <div class="sales-tab__toolbar">
+            <span class="sales-tab__filter-label">From:</span>
+            <div class="sales-tab__filters" data-filter="buy-source">
+              <button class="tab-filter__btn tab-filter__btn--active" data-buy-source="">All</button>
+              <button class="tab-filter__btn" data-buy-source="CSF">CSF</button>
+              <button class="tab-filter__btn" data-buy-source="DM">DM</button>
+              <button class="tab-filter__btn" data-buy-source="CSM">CSM</button>
+              <button class="tab-filter__btn" data-buy-source="BF">BF</button>
+              <button class="tab-filter__btn" data-buy-source="YP">YP</button>
+            </div>
+            <span class="sales-tab__filter-label">To:</span>
+            <div class="sales-tab__filters" data-filter="sell-source">
+              <button class="tab-filter__btn tab-filter__btn--active" data-sell-source="">All</button>
+              <button class="tab-filter__btn" data-sell-source="CSF">CSF</button>
+              <button class="tab-filter__btn" data-sell-source="DM">DM</button>
+              <button class="tab-filter__btn" data-sell-source="CSM">CSM</button>
+              <button class="tab-filter__btn" data-sell-source="BF">BF</button>
+              <button class="tab-filter__btn" data-sell-source="YP">YP</button>
+            </div>
+            <input type="text" class="sales-tab__search" id="sales-search" placeholder="Search item name..." autocomplete="off">
+            <button class="tab-filter__btn" id="sales-export" title="Export current selection to CSV">Export CSV</button>
+            <span class="sales-tab__total" id="sales-tab-total"></span>
+          </div>
+          <div class="data-table-wrap" id="sales-table-wrap">
+            <table class="data-table data-table--sales">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="name">Item <span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="buy_price">Buy <span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="sell_price">Sell <span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="profit">Profit <span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="float">Float <span class="sort-icon"></span></th>
+                  <th class="sortable sortable--active sortable--desc" data-sort="date">Date <span class="sort-icon"></span></th>
+                  <th>Account</th>
+                  <th class="sortable" data-sort="days">Days <span class="sort-icon"></span></th>
+                </tr>
+              </thead>
+              <tbody id="sales-tab-body"></tbody>
+            </table>
+            <div class="sales-tab__loader" id="sales-loader" style="display:none">Loading...</div>
+          </div>
+        </div>
+      </div><!-- /tab-sales -->
+
+      <!-- Tab: Aging Capital — stuck unsold inventory (all of it, ignoring period) -->
+      <div class="tab-content" id="tab-aging" role="tabpanel">
+        <div class="purchases-tab">
+          <div class="aging-buckets" id="aging-buckets"></div>
+          <div class="purchases-tab__toolbar">
+            <input type="text" class="purchases-tab__search" id="aging-search" placeholder="Search item name..." autocomplete="off">
+            <button class="tab-filter__btn" id="aging-export" title="Export current selection to CSV">Export CSV</button>
+            <span class="purchases-tab__total" id="aging-total"></span>
+          </div>
+          <div class="data-table-wrap" id="aging-table-wrap">
+            <table class="data-table data-table--aging">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="name">Item <span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="invested">Price <span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="float">Float <span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="date">Date <span class="sort-icon"></span></th>
+                  <th class="sortable sortable--active sortable--desc" data-sort="age">Age <span class="sort-icon"></span></th>
+                  <th>Account</th>
+                  <th class="sortable" data-sort="unrealized">Unrealized <span class="sort-icon"></span></th>
+                </tr>
+              </thead>
+              <tbody id="aging-tab-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /tab-aging -->
+
+    </main>
+
+    <!-- Section Nav (floating sidebar) -->
+    <nav class="section-nav" id="section-nav" aria-label="Page sections">
+      <a href="#section-overview" class="section-nav__item section-nav__item--active" data-section="section-overview">
+        <span class="section-nav__dot"></span>
+        <span class="section-nav__label">Overview</span>
+      </a>
+      <a href="#section-csfloat" class="section-nav__item" data-section="section-csfloat">
+        <span class="section-nav__dot" style="--dot-color:#42a5f5"></span>
+        <span class="section-nav__label">CSFloat</span>
+      </a>
+      <a href="#section-dmarket" class="section-nav__item" data-section="section-dmarket">
+        <span class="section-nav__dot" style="--dot-color:#00e676"></span>
+        <span class="section-nav__label">DMarket</span>
+      </a>
+      <a href="#section-csmoney" class="section-nav__item" data-section="section-csmoney">
+        <span class="section-nav__dot" style="--dot-color:#f06292"></span>
+        <span class="section-nav__label">CS.Money</span>
+      </a>
+      <a href="#section-buff163" class="section-nav__item" data-section="section-buff163">
+        <span class="section-nav__dot" style="--dot-color:#f4a460"></span>
+        <span class="section-nav__label">Buff163</span>
+      </a>
+      <a href="#section-youpin" class="section-nav__item" data-section="section-youpin">
+        <span class="section-nav__dot" style="--dot-color:#ffd54f"></span>
+        <span class="section-nav__label">YouPin898</span>
+      </a>
+      <a href="#section-revenue" class="section-nav__item" data-section="section-revenue">
+        <span class="section-nav__dot"></span>
+        <span class="section-nav__label">Comparison</span>
+      </a>
+    </nav>
+
+    <!-- Data Freshness Panel (floating left sidebar) -->
+    <aside class="freshness-panel" id="freshness-panel" aria-label="Data freshness">
+      <div class="freshness-panel__header">
+        <span class="freshness-panel__title">Data Freshness</span>
+        <button class="freshness-panel__toggle" id="freshness-toggle" type="button" title="Collapse" aria-expanded="true">«</button>
+      </div>
+      <div class="freshness-panel__body" id="freshness-panel-body">
+        <div class="freshness-panel__loading">Loading…</div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ApexCharts CDN (pinned version) -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.2/dist/apexcharts.min.js" integrity="sha384-6foQBJHuUSRZT7FlYD0AkFDsYH7bowmqBulLZUb8S1qBoEItSgOaXiGkxDn9kSLP" crossorigin="anonymous"></script>
+
+  <!-- Analytics logic -->
+  <script src="skin-img.js"></script>
+  <script src="analytics.js" defer></script>
+  <script src="logout.js" defer></script>
+</body>
+</html>

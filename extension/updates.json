@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "gws-helper@ledevia": {
+      "updates": [
+        {
+          "version": "1.6.12",
+          "update_link": "https://github.com/GWSAnyone/gws-helper-dist/releases/download/v1.6.12/gws_helper-1.6.12.xpi"
+        }
+      ]
+    }
+  }
+}

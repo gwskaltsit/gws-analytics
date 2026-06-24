@@ -1,0 +1,1255 @@
+/* ============================================================
+   GWS Hub — SDA (Steam Desktop Authenticator) Styles
+   Account list, auth codes, circular timers, modal
+   ============================================================ */
+
+/* --- SDA Layout ------------------------------------------- */
+.sda {
+  flex: 1;
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-8) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+
+/* --- Account List ----------------------------------------- */
+.sda__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+
+/* --- Account Row ------------------------------------------ */
+.sda-account {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--space-5);
+  background: rgba(17, 26, 21, 0.65);
+  background-image: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-surface) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-6);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+/* Entrance animation — only on first appearance */
+.sda-account--entering {
+  animation: fade-in-up var(--duration-slow) var(--ease-out) both;
+}
+
+.sda-account:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+/* Staggered entrance — only for new cards */
+.sda-account--entering:nth-child(1) { animation-delay: 0ms; }
+.sda-account--entering:nth-child(2) { animation-delay: 40ms; }
+.sda-account--entering:nth-child(3) { animation-delay: 80ms; }
+.sda-account--entering:nth-child(4) { animation-delay: 120ms; }
+.sda-account--entering:nth-child(5) { animation-delay: 160ms; }
+
+
+/* --- Account Info (left column) --------------------------- */
+.sda-account__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.sda-account__name {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.sda-account__name:hover {
+  color: var(--accent);
+  letter-spacing: var(--tracking-tight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sda-account__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sda-account__steam-id {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  letter-spacing: var(--tracking-mono);
+}
+
+.sda-account__badges {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sda-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sda-badge--clickable {
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.sda-badge--clickable:hover {
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.08);
+}
+
+.sda-badge--password {
+  color: #00e676;
+  background: rgba(0, 230, 118, 0.12);
+}
+
+.sda-badge--no-password {
+  color: var(--text-tertiary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sda-badge--active {
+  color: #00e676;
+  background: rgba(0, 230, 118, 0.12);
+}
+
+.sda-badge--session {
+  color: #ffab00;
+  background: rgba(255, 171, 0, 0.12);
+}
+
+.sda-badge--no-session {
+  color: var(--text-tertiary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+
+/* --- Auth Code (center) ----------------------------------- */
+.sda-account__code-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.sda-account__code {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #00e676;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+  line-height: var(--leading-tight);
+}
+
+.sda-account__code:hover {
+  background: rgba(0, 230, 118, 0.06);
+  border-color: rgba(0, 230, 118, 0.15);
+}
+
+.sda-account__code:active {
+  background: rgba(0, 230, 118, 0.1);
+}
+
+/* Copied flash */
+.sda-account__code--copied {
+  box-shadow: 0 0 20px rgba(0, 230, 118, 0.25);
+  border-color: rgba(0, 230, 118, 0.35);
+}
+
+.sda-account__copied-tip {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: #00e676;
+  background: var(--bg-elevated);
+  border: 1px solid rgba(0, 230, 118, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+  z-index: 5;
+  white-space: nowrap;
+}
+
+.sda-account__code--copied .sda-account__copied-tip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* --- Circular Timer --------------------------------------- */
+.sda-timer {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.sda-timer__svg {
+  width: 36px;
+  height: 36px;
+  transform: rotate(-90deg);
+}
+
+.sda-timer__track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 2.5;
+}
+
+.sda-timer__progress {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition:
+    stroke-dashoffset 0.8s linear,
+    stroke var(--duration-fast) var(--ease-out);
+}
+
+.sda-timer__progress--green  { stroke: #00e676; }
+.sda-timer__progress--amber  { stroke: #ffab00; }
+.sda-timer__progress--red    { stroke: #ff3d57; }
+
+.sda-timer__text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+
+/* --- Remove Button ---------------------------------------- */
+.sda-account__remove {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-tertiary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+}
+
+.sda-account__remove:hover {
+  color: var(--accent-red);
+  background: var(--accent-red-glow);
+}
+
+.sda-account__remove:active {
+  transform: scale(0.96);
+}
+
+
+/* --- Empty State ------------------------------------------ */
+.sda__empty {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6);
+  background: rgba(17, 26, 21, 0.35);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-lg);
+  animation: fade-in-up var(--duration-slow) var(--ease-out) both;
+}
+
+.sda__empty--visible {
+  display: flex;
+}
+
+.sda__empty-icon {
+  color: var(--text-tertiary);
+  opacity: 0.5;
+}
+
+.sda__empty-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.sda__empty-hint {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  letter-spacing: 0.02em;
+}
+
+
+/* --- Add Account Button (header) -------------------------- */
+.sda-add-btn {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: #00e676;
+  background: rgba(0, 230, 118, 0.06);
+  border: 1px solid rgba(0, 230, 118, 0.2);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.sda-add-btn:hover {
+  background: rgba(0, 230, 118, 0.1);
+  border-color: rgba(0, 230, 118, 0.35);
+  box-shadow: 0 0 16px rgba(0, 230, 118, 0.1);
+}
+
+.sda-add-btn:active {
+  transform: scale(0.97);
+}
+
+
+/* --- Logout Button (header) ------------------------------- */
+.sda-logout-btn {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.06);
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.sda-logout-btn:hover {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.35);
+  box-shadow: 0 0 16px rgba(248, 113, 113, 0.1);
+}
+
+.sda-logout-btn:active {
+  transform: scale(0.97);
+}
+
+
+/* --- Status Counter (header) ------------------------------ */
+.sda-status {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  letter-spacing: 0.03em;
+}
+
+
+/* --- Modal ------------------------------------------------ */
+.sda-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    visibility 0s linear var(--duration-normal);
+}
+
+.sda-modal--open {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    visibility 0s;
+}
+
+.sda-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.sda-modal__card {
+  position: relative;
+  width: 420px;
+  max-width: calc(100vw - var(--space-8));
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: 0 16px 64px rgba(0, 0, 0, 0.5);
+  transform: translateY(12px);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.sda-modal--open .sda-modal__card {
+  transform: translateY(0);
+}
+
+.sda-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-6);
+}
+
+.sda-modal__title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: var(--tracking-tight);
+}
+
+.sda-modal__close {
+  font-size: var(--text-xl);
+  color: var(--text-tertiary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: var(--space-1);
+  line-height: 1;
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.sda-modal__close:hover {
+  color: var(--text-primary);
+}
+
+.sda-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.sda-modal__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sda-modal__label-text {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sda-modal__optional {
+  font-weight: 400;
+  color: var(--text-tertiary);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.sda-modal__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.sda-modal__file-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1.5px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.sda-modal__file-zone:hover {
+  border-color: rgba(0, 230, 118, 0.3);
+  background: rgba(0, 230, 118, 0.03);
+}
+
+.sda-modal__file-zone--active {
+  border-color: rgba(0, 230, 118, 0.4);
+  background: rgba(0, 230, 118, 0.06);
+}
+
+.sda-modal__file-zone-text {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.sda-modal__input {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  outline: none;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.sda-modal__input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.sda-modal__input:focus {
+  border-color: rgba(0, 230, 118, 0.3);
+  box-shadow: 0 0 8px rgba(0, 230, 118, 0.1);
+}
+
+.sda-modal__error {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--accent-red);
+  min-height: 0;
+  overflow: hidden;
+  transition: min-height var(--duration-fast) var(--ease-out);
+}
+
+.sda-modal__error:empty {
+  display: none;
+}
+
+.sda-modal__submit {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--bg-base);
+  background: #00e676;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-5);
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.sda-modal__submit:hover {
+  background: #00c853;
+  box-shadow: 0 0 20px rgba(0, 230, 118, 0.25);
+}
+
+.sda-modal__submit:active {
+  transform: scale(0.98);
+}
+
+.sda-modal__submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* --- Account Actions -------------------------------------- */
+.sda-account__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sda-account__confs-btn,
+.sda-account__trades-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+}
+
+.sda-account__confs-btn {
+  color: #42a5f5;
+  background: rgba(66, 165, 245, 0.08);
+  border-color: rgba(66, 165, 245, 0.15);
+}
+
+.sda-account__confs-btn:hover {
+  background: rgba(66, 165, 245, 0.15);
+  border-color: rgba(66, 165, 245, 0.3);
+}
+
+.sda-account__trades-btn {
+  color: #ffab00;
+  background: rgba(255, 171, 0, 0.08);
+  border-color: rgba(255, 171, 0, 0.15);
+}
+
+.sda-account__trades-btn:hover {
+  background: rgba(255, 171, 0, 0.15);
+  border-color: rgba(255, 171, 0, 0.3);
+}
+
+.sda-account__login-btn {
+  color: #00e676;
+  background: rgba(0, 230, 118, 0.08);
+  border-color: rgba(0, 230, 118, 0.15);
+}
+
+.sda-account__login-btn:hover {
+  background: rgba(0, 230, 118, 0.15);
+  border-color: rgba(0, 230, 118, 0.3);
+}
+
+.sda-account__login-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.sda-account__login-btn--ok {
+  color: #00e676;
+  border-color: rgba(0, 230, 118, 0.4);
+  box-shadow: 0 0 12px rgba(0, 230, 118, 0.15);
+}
+
+
+/* --- Wide Modal ------------------------------------------- */
+.sda-modal__card--wide {
+  width: 560px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sda-modal__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+
+/* --- Confirmations Content -------------------------------- */
+.confs-content,
+.trades-content {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.confs-loading,
+.trades-loading {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  text-align: center;
+  padding: var(--space-6) 0;
+}
+
+.confs-empty,
+.trades-empty {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+  text-align: center;
+  padding: var(--space-6) 0;
+}
+
+.confs-list,
+.trades-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Accept All button */
+.conf-accept-all-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #00e676;
+  background: rgba(0, 230, 118, 0.08);
+  border: 1px solid rgba(0, 230, 118, 0.2);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.conf-accept-all-btn:hover {
+  background: rgba(0, 230, 118, 0.15);
+  border-color: rgba(0, 230, 118, 0.35);
+}
+
+.conf-accept-all-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* --- Confirmation Card ------------------------------------ */
+.conf-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.conf-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1;
+}
+
+.conf-card__headline {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+a.conf-card__headline:hover {
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conf-card__summary {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conf-card__type {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: #42a5f5;
+  background: rgba(66, 165, 245, 0.1);
+  padding: 1px 6px;
+  border-radius: 3px;
+  width: fit-content;
+}
+
+.conf-card__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.conf-card__accept,
+.trade-card__accept {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #00e676;
+  background: rgba(0, 230, 118, 0.1);
+  border: 1px solid rgba(0, 230, 118, 0.2);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.conf-card__accept:hover,
+.trade-card__accept:hover {
+  background: rgba(0, 230, 118, 0.2);
+  border-color: rgba(0, 230, 118, 0.4);
+}
+
+.conf-card__decline,
+.trade-card__decline {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-red);
+  background: var(--accent-red-glow);
+  border: 1px solid rgba(255, 61, 87, 0.2);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.conf-card__decline:hover,
+.trade-card__decline:hover {
+  background: rgba(255, 61, 87, 0.2);
+  border-color: rgba(255, 61, 87, 0.4);
+}
+
+.conf-card__accept:disabled,
+.conf-card__decline:disabled,
+.trade-card__accept:disabled,
+.trade-card__decline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* --- Trade Card ------------------------------------------- */
+.trade-card {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.trade-card__partner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.trade-card__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+}
+
+.trade-card__partner-name {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.trade-card__message {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+.trade-card__items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.trade-card__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.trade-card__section-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.trade-card__section--give .trade-card__section-label {
+  color: var(--accent-red);
+}
+
+.trade-card__section--receive .trade-card__section-label {
+  color: #00e676;
+}
+
+.trade-card__item-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.trade-card__actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+
+/* --- Trade Item ------------------------------------------- */
+.trade-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+.trade-item__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.trade-item__name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+
+/* --- Error Banner ----------------------------------------- */
+.error-banner {
+  position: fixed;
+  bottom: var(--space-6);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--accent-red-dim);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    visibility 0s linear var(--duration-fast);
+  z-index: 300;
+}
+
+.error-banner--visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    visibility 0s;
+}
+
+
+/* --- Responsive: Tablet (≤768px) -------------------------- */
+@media (max-width: 768px) {
+  .sda {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+
+  /* Card: info + actions on top, code + timer centered below */
+  .sda-account {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .sda-account__info {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .sda-account__actions {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .sda-account__code-wrap {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+  }
+
+  .sda-account__code {
+    font-size: var(--text-xl);
+  }
+
+  /* Modals — wider on tablet */
+  .sda-modal__card--wide {
+    width: 90vw;
+  }
+
+  /* Trade items — single column */
+  .trade-card__items {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* --- Responsive: Mobile (≤480px) -------------------------- */
+@media (max-width: 480px) {
+  .sda {
+    padding: 0 var(--space-3) var(--space-3);
+  }
+
+  /* Header: single row, more compact pills */
+  .header__brand {
+    flex-wrap: nowrap;
+    align-items: center;
+    overflow-x: auto;
+  }
+
+  .header__separator {
+    display: none;
+  }
+
+  .header__nav {
+    gap: var(--space-1);
+  }
+
+  .header__nav-pill {
+    font-size: 11px;
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .header__meta {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Card: fully vertical */
+  .sda-account {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .sda-account__info {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .sda-account__code-wrap {
+    grid-column: 1;
+    grid-row: 2;
+    justify-content: center;
+  }
+
+  .sda-account__actions {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .sda-account__code {
+    font-size: var(--text-lg);
+    letter-spacing: 0.15em;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .sda-account__meta {
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .sda-account__steam-id {
+    font-size: 10px;
+    width: 100%;
+  }
+
+  .sda-account__badges {
+    flex-wrap: wrap;
+  }
+
+  /* Buttons — at least a 44px touch target */
+  .sda-account__confs-btn,
+  .sda-account__trades-btn,
+  .sda-account__login-btn,
+  .sda-account__remove {
+    min-height: 36px;
+    padding: var(--space-2) var(--space-3);
+    font-size: 12px;
+  }
+
+  /* Modals — fullscreen */
+  .sda-modal__card,
+  .sda-modal__card--wide {
+    width: calc(100vw - var(--space-6));
+    max-height: 85vh;
+    padding: var(--space-4);
+  }
+
+  .sda-modal__title {
+    font-size: var(--text-base);
+  }
+
+  /* Conf/Trade cards — stacked */
+  .conf-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .conf-card__actions {
+    width: 100%;
+  }
+
+  .conf-card__accept,
+  .conf-card__decline,
+  .trade-card__accept,
+  .trade-card__decline {
+    flex: 1;
+    min-height: 36px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .trade-card__items {
+    grid-template-columns: 1fr;
+  }
+
+  .trade-card__actions {
+    justify-content: stretch;
+  }
+
+  .trade-item__name {
+    max-width: 100px;
+  }
+
+  /* Empty state compact */
+  .sda__empty {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  /* Add button compact */
+  .sda-add-btn {
+    font-size: 11px;
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+
+/* --- Responsive: Very small (≤360px) ---------------------- */
+@media (max-width: 360px) {
+  .sda-account__code {
+    font-size: var(--text-base);
+    letter-spacing: 0.1em;
+  }
+
+  .sda-account__actions {
+    gap: var(--space-1);
+  }
+
+  .sda-account__confs-btn,
+  .sda-account__trades-btn,
+  .sda-account__login-btn {
+    font-size: 10px;
+    padding: var(--space-1) var(--space-2);
+  }
+}
+
+
+/* --- Inactivity: hide codes -------------------------------- */
+.sda-codes-hidden .sda-account__code {
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.sda-codes-hidden .sda-timer__text {
+  filter: blur(4px);
+}
+
+
+/* --- Reduced Motion --------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .sda-account,
+  .sda__empty,
+  .sda-modal,
+  .sda-modal__card,
+  .sda-timer__progress {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

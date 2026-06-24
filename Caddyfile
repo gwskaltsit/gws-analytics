@@ -1,0 +1,4 @@
+# Replace YOUR_DOMAIN with your actual domain (e.g. gws-trading.com)
+YOUR_DOMAIN {
+    reverse_proxy gws:9999
+}

@@ -1,0 +1,32 @@
+services:
+  gws:
+    build: .
+    container_name: gws
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - gws-data:/app/data
+    networks:
+      - web
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - web
+
+volumes:
+  gws-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  web:

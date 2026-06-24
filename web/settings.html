@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GWS Hub — Settings</title>
+
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:16px}
+    body{font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:#080d0a;color:#dce8e1;min-height:100vh}
+    .app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+  </style>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>G</text></svg>">
+
+  <style>
+    /* Scoped to this page: make .main two-column with equal cards and a gap. */
+    .main {
+      gap: 28px;
+      align-items: flex-start;
+      padding-top: 8px;
+    }
+    .settings-section {
+      flex: 1 1 0;
+      max-width: 620px;
+      margin: 0;
+      padding: 24px 28px 28px;
+      width: 100%;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+    }
+    /* Section head: fixed height → columns align on the first content row. */
+    .settings-section__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      /* Fixed height ≥ button: content centers, bottom border lines up across both
+         sections. No padding-bottom — otherwise border-box clips content and the button overflows the head. */
+      height: 52px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .settings-section h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+      color: #dce8e1;
+    }
+    .settings-section p {
+      font-size: 0.85rem;
+      color: #7a9b8a;
+      margin-bottom: 24px;
+    }
+    .source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .source-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      transition: border-color 0.2s, opacity 0.2s;
+    }
+    .source-item--disabled {
+      opacity: 0.4;
+    }
+    .source-item__info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .source-item__dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .source-item__name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .source-item__desc {
+      font-size: 0.75rem;
+      color: #7a9b8a;
+      margin-top: 2px;
+    }
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle__slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      border-radius: 24px;
+      transition: background 0.2s;
+    }
+    .toggle__slider::before {
+      content: '';
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #dce8e1;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .toggle input:checked + .toggle__slider {
+      background: #10b981;
+    }
+    .toggle input:checked + .toggle__slider::before {
+      transform: translateX(20px);
+    }
+    .settings-saved {
+      display: none;
+      margin-top: 20px;
+      padding: 12px 16px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 8px;
+      color: #10b981;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    .settings-saved.show {
+      display: block;
+    }
+    /* fee% — drop the number-input spinners, manual entry only */
+    .fee-input::-webkit-outer-spin-button,
+    .fee-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .fee-input { -moz-appearance: textfield; appearance: textfield; }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__orb ambient__orb--1"></div>
+    <div class="ambient__orb ambient__orb--2"></div>
+    <div class="ambient__orb ambient__orb--3"></div>
+  </div>
+
+  <div class="app">
+    <header class="header">
+      <div class="header__brand">
+        <span class="header__logo">GWS</span>
+        <span class="header__separator" aria-hidden="true"></span>
+        <nav class="header__nav" aria-label="Main navigation">
+          <a href="/" class="header__nav-pill">Home</a>
+          <a href="/accounts.html" class="header__nav-pill">Accounts</a>
+          <a href="/analytics.html" class="header__nav-pill">Analytics</a>
+          <a href="/settings.html" class="header__nav-pill header__nav-pill--active">Settings</a>
+        </nav>
+      </div>
+      <div class="header__meta">
+        <span class="header__user" id="header-user"></span>
+        <button type="button" class="acc-btn acc-btn--ghost" id="logout-btn">Logout</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="settings-section">
+        <div class="settings-section__head"><h2>Analytics Sources</h2></div>
+
+        <div class="source-list" id="source-list"></div>
+
+        <div class="settings-saved" id="saved-msg">Settings saved. Reload Analytics page to apply.</div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section__head">
+          <h2>Browser Helper — Import Token</h2>
+          <button id="gen-token-btn" style="background:#10b981;color:#06120a;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:0.85rem;white-space:nowrap">Generate token</button>
+        </div>
+        <div id="token-reveal" style="display:none"></div>
+        <div class="source-list" id="token-list"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="settings.js"></script>
+  <script src="logout.js" defer></script>
+</body>
+</html>

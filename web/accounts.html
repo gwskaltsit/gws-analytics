@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GWS Hub — Accounts</title>
+
+  <!-- DNS prefetch + preconnect -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Critical CSS inlined for instant first paint -->
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:16px}
+    body{font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:#080d0a;color:#dce8e1;min-height:100vh}
+    .app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+  </style>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Fonts: async load, non-blocking -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>G</text></svg>">
+</head>
+<body>
+  <!-- Ambient background orbs -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__orb ambient__orb--1"></div>
+    <div class="ambient__orb ambient__orb--2"></div>
+    <div class="ambient__orb ambient__orb--3"></div>
+  </div>
+
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header__brand">
+        <span class="header__logo">GWS</span>
+        <span class="header__separator" aria-hidden="true"></span>
+        <nav class="header__nav" aria-label="Main navigation">
+          <a href="/" class="header__nav-pill">Home</a>
+          <a href="/accounts.html" class="header__nav-pill header__nav-pill--active">Accounts</a>
+          <a href="/analytics.html" class="header__nav-pill">Analytics</a>
+          <a href="/settings.html" class="header__nav-pill">Settings</a>
+        </nav>
+      </div>
+
+      <div class="header__meta">
+        <button type="button" class="header__helper" id="helper-link" title="GWS Helper not connected — click for status and install">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 1.5h4V4a1.25 1.25 0 1 0 2.5 0V3.5H14v3h-.5a1.25 1.25 0 1 0 0 2.5h.5v3h-1.5V12a1.25 1.25 0 1 0-2.5 0v.5H6V12a1.25 1.25 0 1 0-2.5 0v0H2V9h.5a1.25 1.25 0 1 0 0-2.5H2v-3h1.5V4A1.25 1.25 0 1 0 6 4V1.5z" fill="currentColor"/></svg>
+          <span>Helper</span>
+          <span class="header__helper-dot" aria-hidden="true"></span>
+        </button>
+        <div class="header__counter">
+          <span class="header__counter-value" id="account-count">0</span>
+          <span>accounts</span>
+        </div>
+        <span class="header__user" id="header-user"></span>
+        <button type="button" class="acc-btn acc-btn--ghost" id="logout-btn">Logout</button>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main main--accounts">
+      <!-- Account cards grid -->
+      <div class="acc-grid" id="account-grid" role="list" aria-label="Trading accounts">
+        <!-- Cards rendered by JS -->
+      </div>
+
+      <!-- Empty state -->
+      <div class="acc-empty" id="empty-state" style="display: none">
+        <div class="acc-empty__icon" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <rect x="8" y="14" width="40" height="28" rx="4" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            <circle cx="28" cy="28" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            <path d="M24 28h8M28 24v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="acc-empty__title">No accounts yet</h2>
+        <p class="acc-empty__hint">Add your first trading account to get started</p>
+        <button class="acc-btn acc-btn--primary acc-empty__action" id="empty-add-btn">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Add Account
+        </button>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div class="acc-grid acc-grid--skeleton" id="skeleton-grid" style="display: none" role="status" aria-label="Loading accounts">
+        <div class="acc-card acc-card--skeleton"><div class="acc-card__skeleton-inner"><div class="skeleton-line skeleton-line--title"></div><div class="skeleton-line" style="width:60%"></div><div class="skeleton-line" style="width:40%"></div></div></div>
+        <div class="acc-card acc-card--skeleton"><div class="acc-card__skeleton-inner"><div class="skeleton-line skeleton-line--title"></div><div class="skeleton-line" style="width:55%"></div><div class="skeleton-line" style="width:45%"></div></div></div>
+        <div class="acc-card acc-card--skeleton"><div class="acc-card__skeleton-inner"><div class="skeleton-line skeleton-line--title"></div><div class="skeleton-line" style="width:50%"></div><div class="skeleton-line" style="width:35%"></div></div></div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- FAB: Add Account -->
+  <button class="acc-fab" id="fab-add" aria-label="Add account">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <!-- Add Account Modal -->
+  <div class="acc-modal" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title" hidden>
+    <div class="acc-modal__overlay" id="add-modal-overlay"></div>
+    <div class="acc-modal__content">
+      <div class="acc-modal__header">
+        <h2 class="acc-modal__title" id="add-modal-title">Add Account</h2>
+        <button class="acc-modal__close" id="add-modal-close" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <form class="acc-modal__form" id="add-form" novalidate>
+        <!-- Account name + proxy -->
+        <div class="acc-form-row">
+          <div class="acc-form-group">
+            <label class="acc-form-label" for="acc-name">Account Name</label>
+            <input type="text" class="acc-form-input" id="acc-name" placeholder="e.g. Main Trading" autocomplete="off" required>
+          </div>
+          <div class="acc-form-group">
+            <label class="acc-form-label" for="acc-proxy">Proxy</label>
+            <input type="text" class="acc-form-input acc-form-input--mono" id="acc-proxy" placeholder="socks5://user:pass@host:port" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Platform credentials: sidebar picks a platform, its form shows on the right -->
+        <p class="acc-form-hint acc-form-hint--block" id="creds-hint">Fill in credentials for at least one platform</p>
+
+        <div class="acc-modal__split">
+          <nav class="acc-side" id="platform-side" aria-label="Platforms">
+            <button type="button" class="acc-side__item" data-platform="csfloat" style="--platform-color: #42a5f5">
+              <span class="acc-side__dot"></span>
+              <span class="acc-side__name">CSFloat</span>
+              <span class="acc-side__count"></span><span class="acc-side__status" id="side-csfloat-status"></span>
+            </button>
+            <button type="button" class="acc-side__item" data-platform="dmarket" style="--platform-color: #00e676">
+              <span class="acc-side__dot"></span>
+              <span class="acc-side__name">DMarket</span>
+              <span class="acc-side__count"></span><span class="acc-side__status" id="side-dmarket-status"></span>
+            </button>
+            <button type="button" class="acc-side__item" data-platform="csmoney" style="--platform-color: #f06292">
+              <span class="acc-side__dot"></span>
+              <span class="acc-side__name">CS.Money</span>
+              <span class="acc-side__count"></span><span class="acc-side__status" id="side-csmoney-status"></span>
+            </button>
+            <button type="button" class="acc-side__item" data-platform="buff163" style="--platform-color: #f4a460">
+              <span class="acc-side__dot"></span>
+              <span class="acc-side__name">Buff163</span>
+              <span class="acc-side__count"></span><span class="acc-side__status" id="side-buff163-status"></span>
+            </button>
+          </nav>
+
+          <div class="acc-pane">
+
+          <!-- CSFloat -->
+          <div class="acc-creds-panel" id="creds-csfloat" data-platform="csfloat" hidden>
+            <div class="acc-creds-panel__body">
+              <div class="acc-inst-list" id="inst-list-csfloat"></div>
+              <button type="button" class="acc-btn acc-btn--ghost acc-inst-add" data-add="csfloat">+ Add another key</button>
+            </div>
+          </div>
+
+          <!-- DMarket -->
+          <div class="acc-creds-panel" id="creds-dmarket" data-platform="dmarket" hidden>
+            <div class="acc-creds-panel__body">
+              <div class="acc-inst-list" id="inst-list-dmarket"></div>
+              <button type="button" class="acc-btn acc-btn--ghost acc-inst-add" data-add="dmarket">+ Add another key pair</button>
+            </div>
+          </div>
+
+          <!-- CS.Money (cookie-based: live, synced via the extension — the cookie isn't entered here) -->
+          <div class="acc-creds-panel" id="creds-csmoney" data-platform="csmoney" hidden>
+            <div class="acc-creds-panel__body">
+              <div class="acc-inst-list" id="inst-list-csmoney"></div>
+            </div>
+          </div>
+
+          <!-- Buff163 (cookie-based: live, synced via the extension) -->
+          <div class="acc-creds-panel" id="creds-buff163" data-platform="buff163" hidden>
+            <div class="acc-creds-panel__body">
+              <div class="acc-inst-list" id="inst-list-buff163"></div>
+            </div>
+          </div>
+
+          </div><!-- /.acc-pane -->
+        </div><!-- /.acc-modal__split -->
+
+        <div class="acc-modal__error" id="add-form-error" role="alert" hidden></div>
+
+        <div class="acc-modal__actions">
+          <button type="button" class="acc-btn acc-btn--ghost" id="add-cancel-btn">Cancel</button>
+          <button type="submit" class="acc-btn acc-btn--primary" id="add-submit-btn" disabled>Add Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- API Key Setup Overlay -->
+  <div class="acc-setup" id="setup-overlay" hidden>
+    <div class="acc-setup__card">
+      <div class="acc-setup__icon" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect x="6" y="16" width="28" height="18" rx="3" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          <path d="M14 16v-4a6 6 0 1 1 12 0v4" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          <circle cx="20" cy="26" r="2" fill="currentColor"/>
+        </svg>
+      </div>
+      <h2 class="acc-setup__title">Sign in to GWS</h2>
+      <p class="acc-setup__hint">Login + API key from Telegram bot</p>
+      <form class="acc-setup__form" id="setup-form">
+        <input type="text" class="acc-form-input acc-form-input--mono" id="setup-login" placeholder="login (lowercase)" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        <input type="password" class="acc-form-input acc-form-input--mono" id="setup-api-key" placeholder="API Key (64 hex chars)" autocomplete="current-password" required>
+        <button type="submit" class="acc-btn acc-btn--primary acc-setup__submit">Sign in</button>
+      </form>
+      <div class="acc-setup__error" id="setup-error" role="alert" hidden></div>
+      <div class="acc-setup__hint" id="setup-hint" style="margin-top:14px;opacity:0.65;font-size:0.78rem;line-height:1.5">
+        New user steps:<br>
+        1. Admin creates you with <code>/adduser &lt;tg_id&gt;</code> in the bot<br>
+        2. You get an API key from the bot in DM<br>
+        3. Set a login: <code>/setlogin &lt;name&gt;</code> in the bot<br>
+        4. Enter login + key above
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync config is now per-instance — settings (depth + hard sync) live in the card's instance row. -->
+
+
+  <!-- Toast container -->
+  <!-- GWS Helper: bridge status + install -->
+  <div class="acc-modal" id="helper-modal" role="dialog" aria-modal="true" aria-labelledby="helper-modal-title" hidden>
+    <div class="acc-modal__overlay" id="helper-modal-overlay"></div>
+    <div class="acc-modal__content helper-modal__content">
+      <div class="acc-modal__header">
+        <h2 class="acc-modal__title" id="helper-modal-title">GWS Helper</h2>
+        <button class="acc-modal__close" id="helper-modal-close" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <p class="helper-modal__sub">Firefox extension: syncs your CS.Money and Buff163 history from your live browser session — cookies never reach the server.</p>
+
+      <div class="helper-modal__warn" id="helper-ff-warn" hidden>⚠ Firefox-only extension — open GWS in Firefox.</div>
+
+      <div class="helper-modal__status" id="helper-status">
+        <span class="helper-modal__status-dot"></span>
+        <span id="helper-status-text">Bridge not found</span>
+      </div>
+
+      <a class="acc-btn acc-btn--primary helper-modal__install" id="helper-install-btn"
+         href="https://github.com/GWSAnyone/gws-helper-dist/releases/latest/download/gws_helper-latest.xpi">
+         Install GWS Helper
+      </a>
+
+      <ol class="helper-modal__steps">
+        <li>Click <strong>Install</strong> → Firefox asks for permission → <strong>Add</strong>.</li>
+        <li>In the extension popup: Server URL + import token (<strong>Settings → Import tokens</strong>) → <strong>Save</strong>.</li>
+        <li>Log in to <code>cs.money</code> / <code>buff.163.com</code> in normal tabs.</li>
+        <li>Reload this page — the Helper dot turns green and the Sync button triggers the extension.</li>
+      </ol>
+
+      <p class="helper-modal__note">The extension only reads marketplace cookies in your browser and works only with GWS. It updates automatically.</p>
+    </div>
+  </div>
+
+  <div class="acc-toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Script: defer for non-blocking -->
+  <script src="script.js" defer></script>
+  <script src="logout.js" defer></script>
+</body>
+</html>
